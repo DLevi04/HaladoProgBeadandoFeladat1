@@ -64,3 +64,48 @@ def eger_esemeny(event, x, y, flags, param):
             del parkolohelyek[-(SOROK_SZAMA * OSZLOPOK_SZAMA):]
 
 
+def helyek_kijelolese(kep):
+    global parkolohelyek
+    parkolohelyek = []
+
+    ablak_nev = "1. Lepes: Huzd a 9x2-es racsot a feher vonalakra!"
+    cv2.namedWindow(ablak_nev)
+    cv2.setMouseCallback(ablak_nev, eger_esemeny)
+
+    while True:
+        masolat = kep.copy()
+
+        for (x1, y1, x2, y2) in parkolohelyek:
+            cv2.rectangle(masolat, (x1, y1), (x2, y2), (255, 180, 0), 1)
+
+        if huzas_folyamatban:
+            x1, x2 = min(kezdo_x, aktualis_x), max(kezdo_x, aktualis_x)
+            y1, y2 = min(kezdo_y, aktualis_y), max(kezdo_y, aktualis_y)
+            cv2.rectangle(masolat, (x1, y1), (x2, y2), (0, 255, 255), 2)
+            if (x2 - x1) > 10 and (y2 - y1) > 10:
+                for r in range(1, SOROK_SZAMA):
+                    ry = int(y1 + r * (y2 - y1) / SOROK_SZAMA)
+                    cv2.line(masolat, (x1, ry), (x2, ry), (0, 255, 255), 1)
+                cx = int((x1 + x2) / 2)
+                cv2.line(masolat, (cx, y1), (cx, y2), (0, 255, 255), 1)
+
+        h = masolat.shape[0]
+        cv2.rectangle(masolat, (10, h - 38), (680, h - 8), (20, 20, 20), -1)
+        cv2.putText(masolat, f"Kijelolve: {len(parkolohelyek)} hely | Inditas: 'S' vagy SPACE | Torles: 'C'",
+                    (20, h - 17), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 2)
+
+        cv2.imshow(ablak_nev, masolat)
+        billentyu = cv2.waitKey(1) & 0xFF
+
+        if billentyu in [ord('s'), ord('S'), 32]:
+            break
+        elif billentyu in [ord('c'), ord('C')]:
+            parkolohelyek.clear()
+        elif billentyu == 27:
+            parkolohelyek.clear()
+            break
+
+    cv2.destroyAllWindows()
+    return parkolohelyek
+
+
