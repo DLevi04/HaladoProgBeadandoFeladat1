@@ -108,4 +108,22 @@ def helyek_kijelolese(kep):
     cv2.destroyAllWindows()
     return parkolohelyek
 
+def parkolo_elemzes():
+    kep_utvonal = kep_valasztasa()
+    if not kep_utvonal:
+        return
+
+    kep = cv2.imread(kep_utvonal)
+    if kep is None:
+        print("Hiba: A kép nem nyitható meg!")
+        return
+
+    kijelolt_helyek = helyek_kijelolese(kep)
+    if not kijelolt_helyek:
+        print("Nem jelöltél ki egyetlen parkolószakaszt sem.")
+        return
+
+    print("Elemzés folyamatban...")
+    modell = YOLO("yolov8n.pt")
+    eredmenyek = modell(kep, imgsz=1280, conf=0.18)[0]
 
