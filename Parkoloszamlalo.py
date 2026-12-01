@@ -136,17 +136,15 @@ def parkolo_elemzes():
             kozep_y = int((y1 + y2) / 2)
             felismert_jarmuvek.append((kozep_x, kozep_y, JARMU_OSZTALYOK[osztaly_id]))
 
-    # Lab színtér + tiszta aszfalt referencia
+    
     lab = cv2.cvtColor(kep, cv2.COLOR_BGR2Lab).astype(np.float32)
     aszfalt_lab = np.median(lab.reshape(-1, 3), axis=0)
 
-    # Az egész képre kiszámoljuk az aszfalttól eltérő pixelek maszkját,
-    # majd MORFOLÓGIAI NYITÁSSAL (erode -> dilate) eltüntetjük a vékony vízjeleket ("alamy") és felfestéseket!
+    
     szin_tavolsag = np.linalg.norm(lab - aszfalt_lab, axis=2)
     nyers_maszk = (szin_tavolsag > 34).astype(np.uint8) * 255
 
-    # A 7x7-es kernel minden vékony vonalat (vízjel betűi, piktogramok) eltüntet,
-    # de a tömör autókarosszériát érintetlenül hagyja!
+    
     vizjel_szuro = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
     tiszta_jarmu_maszk = cv2.morphologyEx(nyers_maszk, cv2.MORPH_OPEN, vizjel_szuro)
 
@@ -156,7 +154,7 @@ def parkolo_elemzes():
     for (hx1, hy1, hx2, hy2) in kijelolt_helyek:
         foglalo_jarmu = None
 
-        # 1. YOLOv8 ellenőrzés
+        
         mx = int((hx2 - hx1) * 0.18)
         my = int((hy2 - hy1) * 0.18)
         for (jx, jy, j_nev) in felismert_jarmuvek:
@@ -164,7 +162,7 @@ def parkolo_elemzes():
                 foglalo_jarmu = j_nev
                 break
 
-        # 2. Vízjelmentesített tömör járműmaszk vizsgálata a hely belső magjában
+        
         if foglalo_jarmu is None:
             margo_x = int((hx2 - hx1) * 0.22)
             margo_y = int((hy2 - hy1) * 0.22)
@@ -205,4 +203,5 @@ def parkolo_elemzes():
 
 if __name__ == "__main__":
     parkolo_elemzes()
+
 
